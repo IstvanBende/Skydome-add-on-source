@@ -1,0 +1,16 @@
+Godot Skydome (by GamesNotDeveloped), as modified for Blind Broadside
+by CheetahPaw Games (Bende Istvan). Licensed under the Mozilla Public
+License 2.0 (see LICENSE, or https://mozilla.org/MPL/2.0/).
+
+Changes from the original add-on:
+
+- SkydomeSky.gd: the cloud noise textures are cached for the whole session
+  (_cloud_cache), and loaded from pre-baked PNG files when they exist
+  (baked_cloud_path, _cloud_noise). The original built two NoiseTexture2D
+  resources every time the sky was created, which generates their images on
+  the main thread and briefly stalled the game. When no baked file matches
+  the chosen seed and frequency, the noise is still generated as before.
+- baked/: the pre-baked cloud textures for the default generator settings
+  (seeds 10 and 100), made with bake_clouds.gd.
+- bake_clouds.gd (included alongside, not part of the add-on folder in the
+  game): the editor script that writes the baked PNGs.
