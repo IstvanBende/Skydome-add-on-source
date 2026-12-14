@@ -104,8 +104,19 @@ void sky() {
 		vec3 star_pos = vec3(fract(star_h * 34.34), fract(star_h * 12.34), fract(star_h * 45.34));
 		float star_d = length(star_f - star_pos);
 		float star_size = mix(stars_size_min, stars_size_max, fract(star_h * 11.11));
-		float star_aa = max(fwidth(star_d) * stars_edge_softness, 0.003);
-		float star_core = 1.0 - smoothstep(star_size - star_aa, star_size + star_aa, star_d);
+		// A star smaller than a pixel flickers as the view turns: it lit only the pixels
+		// whose centres fell close to it, which changes from frame to frame, the more so
+		// at a low render scale. It's drawn as a soft disc at least STAR_MIN_PX pixels
+		// across, so some pixel's centre is always inside it, dimmed by as much as it's
+		// widened (by its width, not its area: by area, its light spread over the bigger
+		// pixels of a low render scale would leave it too faint to see). (A pixel's size
+		// in star cells: how fast the star grid moves across the screen.)
+		const float STAR_MIN_PX = 1.5;
+		vec3 star_fw = fwidth(star_p);
+		float star_px = max(max(star_fw.x, star_fw.y), star_fw.z);
+		float star_r = max(star_size, star_px * STAR_MIN_PX * 0.5);
+		float star_aa = max(star_px * 0.5, 0.003);
+		float star_core = (1.0 - smoothstep(star_r - star_aa, star_r + star_aa, star_d)) * (star_size / star_r);
 		float star_intensity = star_core * smoothstep(0.95, 0.96, star_h);
 		float twinkle = mix(0.3, 1.0, sin(cloud_time * 3.0 + star_h * 100.0) * 0.5 + 0.5);
 		float sun_star_occlusion = smoothstep(0.92, 0.9985, sun_dot);
